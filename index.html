@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiny Tools — Privacy-First Offline Developer &amp; SEO Micro-Tools</title>
+  <meta name="description" content="Free, 100% browser-local developer and AI-SEO micro-tools: /llms.txt &amp; robots.txt generator, JSON/CSV/YAML converter. Zero server uploads.">
+  <link rel="canonical" href="https://staffsang.github.io/tiny-tools/">
+  <meta property="og:title" content="Tiny Tools — Privacy-First Offline Micro-Tools">
+  <meta property="og:description" content="100% browser-local developer &amp; AI-SEO utilities with zero server uploads.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="./assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Tiny Tools",
+    "url": "https://staffsang.github.io/tiny-tools/",
+    "description": "Privacy-first, 100% browser-local developer and AI-SEO micro-tools."
+  }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="./">Tiny Tools</a>
+      <div class="nav-actions">
+        <span class="badge" data-i18n="privacy">100% Browser-Local · Zero Upload</span>
+        <button id="langToggle" class="btn" type="button">中文 / EN</button>
+      </div>
+    </header>
+
+    <main>
+      <h1 data-i18n="heroTitle">Fast, Offline Developer &amp; AI-SEO Micro-Tools</h1>
+      <p data-i18n="heroDesc">Everything runs locally in your browser. No accounts, no tracking, no data ever leaves your device.</p>
+
+      <div class="grid">
+        <article class="card">
+          <h2 data-i18n="t1Title">AI /llms.txt &amp; robots.txt Generator</h2>
+          <p data-i18n="t1Desc">Generate spec-compliant /llms.txt Markdown and AI crawler robots.txt policies (GPTBot, ClaudeBot, PerplexityBot, etc.) in seconds.</p>
+          <a class="btn btn-primary" href="./tools/llms-txt-generator/" data-i18n="openTool">Open Tool</a>
+        </article>
+
+        <article class="card">
+          <h2 data-i18n="t2Title">JSON / CSV / YAML Offline Converter</h2>
+          <p data-i18n="t2Desc">Convert JSON ↔ CSV, JSON → YAML, and format or minify JSON locally with RFC-4180 quote handling.</p>
+          <a class="btn btn-primary" href="./tools/json-csv-converter/" data-i18n="openTool">Open Tool</a>
+        </article>
+      </div>
+
+      <section class="card">
+        <h3 data-i18n="auditTitle">Need an Automated Full-Site AI-SEO &amp; /llms.txt Audit?</h3>
+        <p data-i18n="auditDesc">Run our cloud Apify Actor to audit sitemaps, broken links, JSON-LD, and 12 AI crawlers via API, n8n, or MCP.</p>
+        <div class="nav-actions" id="supportLinks">
+          <a id="apifyLink" class="btn" href="https://console.apify.com/actors/ik65xemea9K8YcqqG" target="_blank" rel="noopener" data-i18n="runApify">Open Apify Auditor</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Tiny Tools · Open Source</span>
+      <a id="repoLink" href="https://github.com/staffsang/tiny-tools" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { SITE_CONFIG } from './assets/config.js';
+
+    const dict = {
+      en: {
+        privacy: '100% Browser-Local · Zero Upload',
+        heroTitle: 'Fast, Offline Developer & AI-SEO Micro-Tools',
+        heroDesc: 'Everything runs locally in your browser. No accounts, no tracking, no data ever leaves your device.',
+        t1Title: 'AI /llms.txt & robots.txt Generator',
+        t1Desc: 'Generate spec-compliant /llms.txt Markdown and AI crawler robots.txt policies (GPTBot, ClaudeBot, PerplexityBot, etc.) in seconds.',
+        t2Title: 'JSON / CSV / YAML Offline Converter',
+        t2Desc: 'Convert JSON ↔ CSV, JSON → YAML, and format or minify JSON locally with RFC-4180 quote handling.',
+        openTool: 'Open Tool',
+        auditTitle: 'Need an Automated Full-Site AI-SEO & /llms.txt Audit?',
+        auditDesc: 'Run our cloud Apify Actor to audit sitemaps, broken links, JSON-LD, and 12 AI crawlers via API, n8n, or MCP.',
+        runApify: 'Open Apify Auditor',
+      },
+      zh: {
+        privacy: '100% 纯浏览器本地运行 · 零数据上传',
+        heroTitle: '轻量、离线、零隐私上传的开发者与 AI-SEO 微工具箱',
+        heroDesc: '所有计算均在你的浏览器本地完成，无需登录、无追踪、绝不上传任何数据。',
+        t1Title: 'AI /llms.txt 与 robots.txt 生成器',
+        t1Desc: '一键生成符合规范的 /llms.txt 与 12 种主流 AI 爬虫（GPTBot、ClaudeBot 等）的 robots.txt 策略。',
+        t2Title: 'JSON / CSV / YAML 离线互转与格式化',
+        t2Desc: '纯本地完成 JSON ↔ CSV、JSON → YAML 转换及 JSON 格式化/压缩，严格处理引号与换行。',
+        openTool: '立即使用',
+        auditTitle: '需要全站自动化 AI-SEO 与 /llms.txt 体检？',
+        auditDesc: '可使用我们的 Apify 云端 Actor，通过 API、n8n 或 MCP 批量检测 Sitemap、死链、JSON-LD 与 AI 爬虫策略。',
+        runApify: '打开 Apify 体检器',
+      },
+    };
+
+    let lang = localStorage.getItem('tiny_tools_lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+    const applyLang = () => {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[lang][key]) el.textContent = dict[lang][key];
+      });
+    };
+    document.getElementById('langToggle').addEventListener('click', () => {
+      lang = lang === 'en' ? 'zh' : 'en';
+      localStorage.setItem('tiny_tools_lang', lang);
+      applyLang();
+    });
+    applyLang();
+
+    const support = document.getElementById('supportLinks');
+    if (SITE_CONFIG.kofiUrl) {
+      const a = document.createElement('a');
+      a.className = 'btn';
+      a.href = SITE_CONFIG.kofiUrl;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'Support on Ko-fi';
+      support.appendChild(a);
+    }
+    if (SITE_CONFIG.afdianUrl) {
+      const a = document.createElement('a');
+      a.className = 'btn';
+      a.href = SITE_CONFIG.afdianUrl;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = '爱发电赞赏';
+      support.appendChild(a);
+    }
+  </script>
+</body>
+</html>

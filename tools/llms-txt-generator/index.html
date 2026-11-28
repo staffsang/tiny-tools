@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI /llms.txt &amp; robots.txt Generator — Tiny Tools</title>
+  <meta name="description" content="Free offline /llms.txt and AI crawler robots.txt generator for GPTBot, ClaudeBot, PerplexityBot, and Google-Extended.">
+  <link rel="canonical" href="https://staffsang.github.io/tiny-tools/tools/llms-txt-generator/">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AI /llms.txt & robots.txt Generator",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="../../">← Tiny Tools</a>
+      <div class="nav-actions">
+        <span class="badge" data-i18n="privacy">100% Browser-Local</span>
+        <button id="langToggle" class="btn" type="button">中文 / EN</button>
+      </div>
+    </header>
+
+    <h1 data-i18n="title">AI /llms.txt &amp; robots.txt Generator</h1>
+    <p data-i18n="subtitle">Configure your site summary, key links, and AI crawler permissions locally.</p>
+
+    <div class="grid">
+      <section class="card">
+        <label for="siteName" data-i18n="siteNameLbl">Site Name</label>
+        <input id="siteName" type="text" value="My Developer Docs">
+
+        <label for="summary" data-i18n="summaryLbl">One-line Summary</label>
+        <input id="summary" type="text" value="Official documentation and API guides.">
+
+        <label for="linksInput" data-i18n="linksLbl">Key Links (one per line: Label | URL | Description)</label>
+        <textarea id="linksInput">Quickstart | https://example.com/docs | Getting started guide
+API Reference | https://example.com/api | REST &amp; SDK endpoints</textarea>
+
+        <label for="sitemapUrl" data-i18n="sitemapLbl">Sitemap URL (for robots.txt)</label>
+        <input id="sitemapUrl" type="url" value="https://example.com/sitemap.xml">
+
+        <label data-i18n="botsLbl">AI Crawler Policies (robots.txt)</label>
+        <div id="botGrid" class="bot-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="tabs">
+          <button class="btn tab active" data-tab="llms" type="button">/llms.txt</button>
+          <button class="btn tab" data-tab="robots" type="button">robots.txt</button>
+        </div>
+        <pre id="outputPre"></pre>
+        <div class="nav-actions">
+          <button id="copyBtn" class="btn btn-primary" type="button" data-i18n="copy">Copy</button>
+          <button id="downloadBtn" class="btn" type="button" data-i18n="download">Download</button>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <span data-i18n="footerNote">Need automated full-site checks?</span>
+      <a href="https://console.apify.com/actors/ik65xemea9K8YcqqG" target="_blank" rel="noopener">Apify AI-SEO &amp; /llms.txt Auditor →</a>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { AI_BOTS, generateLlmsTxt, generateRobotsTxt } from '../../assets/converters.js';
+
+    const policies = {};
+    const botGrid = document.getElementById('botGrid');
+    AI_BOTS.forEach((bot) => {
+      policies[bot] = 'allow';
+      const row = document.createElement('div');
+      row.className = 'bot-item';
+      row.innerHTML = `<span>${bot}</span><select data-bot="${bot}"><option value="allow">Allow</option><option value="disallow">Block</option><option value="ignore">Default</option></select>`;
+      botGrid.appendChild(row);
+    });
+
+    let activeTab = 'llms';
+    const render = () => {
+      const siteName = document.getElementById('siteName').value;
+      const summary = document.getElementById('summary').value;
+      const sitemapUrl = document.getElementById('sitemapUrl').value;
+      const links = document.getElementById('linksInput').value
+        .split(/\r?\n/)
+        .map((line) => line.split('|').map((s) => s.trim()))
+        .filter((parts) => parts.length >= 2 && parts[1])
+        .map(([label, url, desc]) => ({ label, url, desc: desc || '' }));
+
+      const llmsText = generateLlmsTxt({
+        siteName,
+        summary,
+        sections: [{ title: 'Docs', links }],
+      });
+      const robotsText = generateRobotsTxt({ sitemapUrl, policies });
+      document.getElementById('outputPre').textContent = activeTab === 'llms' ? llmsText : robotsText;
+    };
+
+    document.querySelectorAll('input, textarea').forEach((el) => el.addEventListener('input', render));
+    botGrid.addEventListener('change', (e) => {
+      const bot = e.target.getAttribute('data-bot');
+      if (bot) {
+        policies[bot] = e.target.value;
+        render();
+      }
+    });
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.getAttribute('data-tab');
+        render();
+      });
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('outputPre').textContent);
+    });
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const blob = new Blob([document.getElementById('outputPre').textContent], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = activeTab === 'llms' ? 'llms.txt' : 'robots.txt';
+      a.click();
+    });
+
+    const dict = {
+      en: {
+        privacy: '100% Browser-Local',
+        title: 'AI /llms.txt & robots.txt Generator',
+        subtitle: 'Configure your site summary, key links, and AI crawler permissions locally.',
+        siteNameLbl: 'Site Name',
+        summaryLbl: 'One-line Summary',
+        linksLbl: 'Key Links (one per line: Label | URL | Description)',
+        sitemapLbl: 'Sitemap URL (for robots.txt)',
+        botsLbl: 'AI Crawler Policies (robots.txt)',
+        copy: 'Copy',
+        download: 'Download',
+        footerNote: 'Need automated full-site checks?',
+      },
+      zh: {
+        privacy: '100% 纯浏览器本地运行',
+        title: 'AI /llms.txt 与 robots.txt 生成器',
+        subtitle: '纯本地配置站点摘要、核心链接与 12 种 AI 爬虫访问策略。',
+        siteNameLbl: '站点名称',
+        summaryLbl: '一句话简介',
+        linksLbl: '核心链接（每行一条：名称 | URL | 说明）',
+        sitemapLbl: 'Sitemap 地址（用于 robots.txt）',
+        botsLbl: 'AI 爬虫策略（robots.txt）',
+        copy: '复制',
+        download: '下载文件',
+        footerNote: '需要全站自动化体检？',
+      },
+    };
+    let lang = localStorage.getItem('tiny_tools_lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+    const applyLang = () => {
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[lang][k]) el.textContent = dict[lang][k];
+      });
+    };
+    document.getElementById('langToggle').addEventListener('click', () => {
+      lang = lang === 'en' ? 'zh' : 'en';
+      localStorage.setItem('tiny_tools_lang', lang);
+      applyLang();
+    });
+    applyLang();
+    render();
+  </script>
+</body>
+</html>
