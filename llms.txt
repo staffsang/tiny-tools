@@ -5,3 +5,4 @@
 ## Tools
 - [AI /llms.txt & robots.txt Generator](https://staffsang.github.io/tiny-tools/tools/llms-txt-generator/): Generate spec-compliant /llms.txt and AI crawler robots.txt policies offline.
 - [JSON / CSV / YAML Offline Converter](https://staffsang.github.io/tiny-tools/tools/json-csv-converter/): Convert, format, and minify JSON, CSV, and YAML locally in your browser.
+- [Offline Image Compressor & EXIF Stripper](https://staffsang.github.io/tiny-tools/tools/image-compressor/): Batch compress images, convert to WebP/AVIF, and strip EXIF/GPS metadata offline.

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Image Compressor, WebP/AVIF Converter &amp; EXIF Stripper — Tiny Tools</title>
+  <meta name="description" content="Compress images, convert to WebP, AVIF, JPEG, or PNG, and strip EXIF/GPS metadata 100% locally in your browser with zero server uploads.">
+  <link rel="canonical" href="https://staffsang.github.io/tiny-tools/tools/image-compressor/">
+  <meta property="og:title" content="Offline Image Compressor &amp; EXIF Stripper — Tiny Tools">
+  <meta property="og:description" content="Batch compress images, convert to WebP/AVIF, and strip EXIF/GPS metadata 100% locally in your browser.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+    }
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .result-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .result-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+      flex: 1;
+    }
+    .thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+    }
+    .meta-line {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      margin-right: 4px;
+    }
+    input[type="number"],
+    input[type="range"] {
+      width: 100%;
+    }
+    input[type="number"] {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Offline Image Compressor, WebP/AVIF Converter & EXIF Stripper",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="../../">← Tiny Tools</a>
+      <div class="nav-actions">
+        <span class="badge" data-i18n="privacy">100% Browser-Local · Zero Upload</span>
+        <button id="langToggle" class="btn" type="button">中文 / EN</button>
+      </div>
+    </header>
+
+    <h1 data-i18n="title">Offline Image Compressor &amp; EXIF Stripper</h1>
+    <p data-i18n="subtitle">Batch compress images, convert to WebP/AVIF, and strip EXIF/GPS metadata locally. Nothing ever leaves your device.</p>
+
+    <div class="tabs">
+      <button class="btn tab active" data-mode="compress" type="button" data-i18n="modeCompress">Compress &amp; Convert</button>
+      <button class="btn tab" data-mode="strip" type="button" data-i18n="modeStrip">Lossless EXIF Strip Only</button>
+    </div>
+
+    <section class="card">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button">
+        <strong data-i18n="dropTitle">Drop images here or click to select</strong>
+        <div class="meta-line" data-i18n="dropHint">Supports JPEG, PNG, WebP, AVIF, GIF · Batch processing supported</div>
+        <input id="fileInput" type="file" accept="image/*" multiple hidden>
+      </div>
+
+      <div id="compressControls" class="controls-row">
+        <div>
+          <label for="formatSelect" data-i18n="outFormat">Output Format</label>
+          <select id="formatSelect">
+            <option value="image/webp">WebP (Recommended)</option>
+            <option value="image/avif" id="avifOption">AVIF</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/png">PNG (Lossless)</option>
+          </select>
+        </div>
+        <div>
+          <label for="qualityRange"><span data-i18n="qualityLbl">Quality</span>: <span id="qualityVal">82</span>%</label>
+          <input id="qualityRange" type="range" min="10" max="100" value="82">
+        </div>
+        <div>
+          <label for="maxWidth" data-i18n="maxWidthLbl">Max Width (px, optional)</label>
+          <input id="maxWidth" type="number" min="1" placeholder="e.g. 1920">
+        </div>
+        <div>
+          <label for="maxHeight" data-i18n="maxHeightLbl">Max Height (px, optional)</label>
+          <input id="maxHeight" type="number" min="1" placeholder="e.g. 1080">
+        </div>
+      </div>
+
+      <div class="nav-actions" style="margin-top: 16px;">
+        <button id="reprocessBtn" class="btn" type="button" data-i18n="reprocess" disabled>Reprocess All</button>
+        <button id="downloadAllBtn" class="btn btn-primary" type="button" data-i18n="downloadAll" disabled>Download All</button>
+      </div>
+      <div id="errBox" class="error"></div>
+    </section>
+
+    <section id="resultList" class="result-list"></section>
+  </div>
+
+  <script type="module">
+    import {
+      inspectImageMetadata,
+      stripJpegMetadata,
+      stripPngMetadata,
+      computeResizeDimensions,
+      formatBytes,
+      calcSavingsPercent,
+      buildOutputFilename,
+    } from '../../assets/image-utils.js';
+
+    let mode = 'compress';
+    let sourceFiles = [];
+    let processedItems = [];
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const formatSelect = document.getElementById('formatSelect');
+    const avifOption = document.getElementById('avifOption');
+    const qualityRange = document.getElementById('qualityRange');
+    const qualityVal = document.getElementById('qualityVal');
+    const maxWidthEl = document.getElementById('maxWidth');
+    const maxHeightEl = document.getElementById('maxHeight');
+    const compressControls = document.getElementById('compressControls');
+    const reprocessBtn = document.getElementById('reprocessBtn');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+    const resultList = document.getElementById('resultList');
+    const errBox = document.getElementById('errBox');
+
+    const detectCanvasSupport = (mime) => {
+      const c = document.createElement('canvas');
+      c.width = 2;
+      c.height = 2;
+      return c.toDataURL(mime).startsWith(`data:${mime}`);
+    };
+
+    const avifSupported = detectCanvasSupport('image/avif');
+    if (!avifSupported) {
+      avifOption.textContent = 'AVIF (Browser unsupported → fallback WebP)';
+    }
+
+    const decodeImage = (file) => new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error(`Failed to decode image: ${file.name}`));
+      };
+      img.src = url;
+    });
+
+    const canvasToBlob = (canvas, mime, quality) => new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (!blob) reject(new Error(`Browser failed to encode ${mime}`));
+        else resolve(blob);
+      }, mime, quality);
+    });
+
+    const processSingleFile = async (file) => {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const meta = inspectImageMetadata(buf);
+
+      if (mode === 'strip') {
+        if (meta.format === 'jpeg') {
+          const cleanBytes = stripJpegMetadata(buf);
+          const blob = new Blob([cleanBytes], { type: 'image/jpeg' });
+          return {
+            name: buildOutputFilename(file.name, 'image/jpeg', true),
+            originalSize: file.size,
+            outputSize: blob.size,
+            meta,
+            blob,
+            note: 'Lossless JPEG EXIF/XMP/IPTC stripped',
+          };
+        }
+        if (meta.format === 'png') {
+          const cleanBytes = stripPngMetadata(buf);
+          const blob = new Blob([cleanBytes], { type: 'image/png' });
+          return {
+            name: buildOutputFilename(file.name, 'image/png', true),
+            originalSize: file.size,
+            outputSize: blob.size,
+            meta,
+            blob,
+            note: 'Lossless PNG eXIf/tEXt/iTXt stripped',
+          };
+        }
+        throw new Error(`${file.name}: Lossless strip supports JPEG & PNG only. Use "Compress & Convert" for ${meta.format.toUpperCase()}.`);
+      }
+
+      const img = await decodeImage(file);
+      const maxW = parseInt(maxWidthEl.value, 10) || null;
+      const maxH = parseInt(maxHeightEl.value, 10) || null;
+      const { width, height } = computeResizeDimensions(img.naturalWidth, img.naturalHeight, maxW, maxH);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+
+      let targetMime = formatSelect.value;
+      if (targetMime === 'image/avif' && !avifSupported) {
+        targetMime = 'image/webp';
+      }
+      const quality = Number(qualityRange.value) / 100;
+      const blob = await canvasToBlob(canvas, targetMime, quality);
+
+      return {
+        name: buildOutputFilename(file.name, targetMime, false),
+        originalSize: file.size,
+        outputSize: blob.size,
+        meta,
+        blob,
+        note: `${width}×${height} · ${targetMime.replace('image/', '').toUpperCase()}`,
+      };
+    };
+
+    const renderResults = () => {
+      resultList.innerHTML = '';
+      for (const item of processedItems) {
+        const row = document.createElement('div');
+        row.className = 'result-item';
+
+        const left = document.createElement('div');
+        left.className = 'result-left';
+
+        const img = document.createElement('img');
+        img.className = 'thumb';
+        const url = URL.createObjectURL(item.blob);
+        img.src = url;
+        img.alt = item.name;
+
+        const info = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = item.name;
+
+        const stats = document.createElement('div');
+        stats.className = 'meta-line';
+        const saved = calcSavingsPercent(item.originalSize, item.outputSize);
+        const savedText = saved >= 0 ? `-${saved}%` : `+${Math.abs(saved)}%`;
+        stats.textContent = `${formatBytes(item.originalSize)} → ${formatBytes(item.outputSize)} (${savedText}) · ${item.note}`;
+
+        const tags = document.createElement('div');
+        tags.className = 'meta-line';
+        if (item.meta.metadataTags.length > 0) {
+          for (const t of item.meta.metadataTags) {
+            const span = document.createElement('span');
+            span.className = 'tag';
+            span.textContent = `Stripped ${t}`;
+            tags.appendChild(span);
+          }
+        } else {
+          tags.textContent = 'No EXIF/XMP detected';
+        }
+
+        info.append(title, stats, tags);
+        left.append(img, info);
+
+        const dlBtn = document.createElement('a');
+        dlBtn.className = 'btn';
+        dlBtn.href = url;
+        dlBtn.download = item.name;
+        dlBtn.textContent = 'Download';
+
+        row.append(left, dlBtn);
+        resultList.appendChild(row);
+      }
+      reprocessBtn.disabled = sourceFiles.length === 0;
+      downloadAllBtn.disabled = processedItems.length === 0;
+    };
+
+    const runBatch = async () => {
+      errBox.textContent = '';
+      processedItems = [];
+      const errors = [];
+      for (const file of sourceFiles) {
+        try {
+          processedItems.push(await processSingleFile(file));
+        } catch (err) {
+          errors.push(err.message);
+        }
+      }
+      if (errors.length > 0) errBox.textContent = errors.join(' | ');
+      renderResults();
+    };
+
+    const handleFiles = (files) => {
+      const list = Array.from(files || []).filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif)$/i.test(f.name));
+      if (list.length === 0) return;
+      sourceFiles = list;
+      runBatch();
+    };
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') fileInput.click();
+    });
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+    qualityRange.addEventListener('input', () => {
+      qualityVal.textContent = qualityRange.value;
+    });
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = btn.getAttribute('data-mode');
+        compressControls.style.display = mode === 'compress' ? 'grid' : 'none';
+        if (sourceFiles.length > 0) runBatch();
+      });
+    });
+
+    reprocessBtn.addEventListener('click', runBatch);
+    downloadAllBtn.addEventListener('click', () => {
+      for (const item of processedItems) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(item.blob);
+        a.download = item.name;
+        a.click();
+      }
+    });
+
+    const dict = {
+      en: {
+        privacy: '100% Browser-Local · Zero Upload',
+        title: 'Offline Image Compressor & EXIF Stripper',
+        subtitle: 'Batch compress images, convert to WebP/AVIF, and strip EXIF/GPS metadata locally. Nothing ever leaves your device.',
+        modeCompress: 'Compress & Convert',
+        modeStrip: 'Lossless EXIF Strip Only',
+        dropTitle: 'Drop images here or click to select',
+        dropHint: 'Supports JPEG, PNG, WebP, AVIF, GIF · Batch processing supported',
+        outFormat: 'Output Format',
+        qualityLbl: 'Quality',
+        maxWidthLbl: 'Max Width (px, optional)',
+        maxHeightLbl: 'Max Height (px, optional)',
+        reprocess: 'Reprocess All',
+        downloadAll: 'Download All',
+      },
+      zh: {
+        privacy: '100% 纯浏览器本地运行 · 零数据上传',
+        title: '隐私离线图片压缩、WebP/AVIF 转换与 EXIF 清除器',
+        subtitle: '批量压缩图片、转换 WebP/AVIF 格式并一键清除 EXIF/GPS 隐私信息，全程本地完成，绝不上传服务器。',
+        modeCompress: '压缩与格式转换',
+        modeStrip: '无损仅清除 EXIF',
+        dropTitle: '拖拽图片到此处，或点击选择文件',
+        dropHint: '支持 JPEG、PNG、WebP、AVIF、GIF · 支持多图批量处理',
+        outFormat: '输出格式',
+        qualityLbl: '画质',
+        maxWidthLbl: '最大宽度（px，可选）',
+        maxHeightLbl: '最大高度（px，可选）',
+        reprocess: '重新处理全部',
+        downloadAll: '全部下载',
+      },
+    };
+    let lang = localStorage.getItem('tiny_tools_lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+    const applyLang = () => {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[lang][k]) el.textContent = dict[lang][k];
+      });
+    };
+    document.getElementById('langToggle').addEventListener('click', () => {
+      lang = lang === 'en' ? 'zh' : 'en';
+      localStorage.setItem('tiny_tools_lang', lang);
+      applyLang();
+    });
+    applyLang();
+  </script>
+</body>
+</html>
