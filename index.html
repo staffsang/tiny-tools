@@ -59,13 +59,17 @@
         <p data-i18n="auditDesc">Run our cloud Apify Actor to audit sitemaps, broken links, JSON-LD, and 12 AI crawlers via API, n8n, or MCP.</p>
         <div class="nav-actions" id="supportLinks">
           <a id="apifyLink" class="btn" href="https://console.apify.com/actors/ik65xemea9K8YcqqG" target="_blank" rel="noopener" data-i18n="runApify">Open Apify Auditor</a>
+          <a id="afdianLink" class="btn btn-primary" href="https://afdian.com/a/jiqijiqimao" target="_blank" rel="noopener" data-i18n="afdianBtn">Support on Afdian (爱发电)</a>
         </div>
       </section>
     </main>
 
     <footer>
       <span>Tiny Tools · Open Source</span>
-      <a id="repoLink" href="https://github.com/staffsang/tiny-tools" target="_blank" rel="noopener">GitHub</a>
+      <div class="nav-actions">
+        <a id="repoLink" href="https://github.com/staffsang/tiny-tools" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://afdian.com/a/jiqijiqimao" target="_blank" rel="noopener">爱发电 (Afdian)</a>
+      </div>
     </footer>
   </div>
 
@@ -87,6 +91,7 @@
         auditTitle: 'Need an Automated Full-Site AI-SEO & /llms.txt Audit?',
         auditDesc: 'Run our cloud Apify Actor to audit sitemaps, broken links, JSON-LD, and 12 AI crawlers via API, n8n, or MCP.',
         runApify: 'Open Apify Auditor',
+        afdianBtn: 'Support on Afdian (爱发电)',
       },
       zh: {
         privacy: '100% 纯浏览器本地运行 · 零数据上传',
@@ -102,6 +107,7 @@
         auditTitle: '需要全站自动化 AI-SEO 与 /llms.txt 体检？',
         auditDesc: '可使用我们的 Apify 云端 Actor，通过 API、n8n 或 MCP 批量检测 Sitemap、死链、JSON-LD 与 AI 爬虫策略。',
         runApify: '打开 Apify 体检器',
+        afdianBtn: '爱发电赞赏支持',
       },
     };
 
@@ -130,7 +136,7 @@
       a.textContent = 'Support on Ko-fi';
       support.appendChild(a);
     }
-    if (SITE_CONFIG.afdianUrl) {
+    if (SITE_CONFIG.afdianUrl && !document.getElementById('afdianLink')) {
       const a = document.createElement('a');
       a.className = 'btn';
       a.href = SITE_CONFIG.afdianUrl;

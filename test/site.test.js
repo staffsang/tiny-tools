@@ -75,6 +75,8 @@ test('static pages and SEO files exist with required metadata and no local paths
     }
     assert.match(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), /tools\/image-compressor\//);
     assert.match(fs.readFileSync(path.join(ROOT, 'llms.txt'), 'utf8'), /tools\/image-compressor\//);
+    assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /https:\/\/afdian\.com\/a\/jiqijiqimao/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'), /https:\/\/afdian\.com\/a\/jiqijiqimao/);
 });
 
 test('image-utils strips JPEG EXIF/COM and PNG eXIf/tEXt losslessly', () => {

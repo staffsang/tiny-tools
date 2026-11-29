@@ -3,5 +3,5 @@ export const SITE_CONFIG = {
     repoUrl: 'https://github.com/staffsang/tiny-tools',
     apifyAuditorUrl: 'https://console.apify.com/actors/ik65xemea9K8YcqqG',
     kofiUrl: null,
-    afdianUrl: null,
+    afdianUrl: 'https://afdian.com/a/jiqijiqimao',
 };
