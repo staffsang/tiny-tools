@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tiny Tools — Privacy-First Offline Developer &amp; SEO Micro-Tools</title>
-  <meta name="description" content="Free, 100% browser-local developer and AI-SEO micro-tools: /llms.txt &amp; robots.txt generator, JSON/CSV/YAML converter, and offline image compressor &amp; EXIF stripper. Zero server uploads.">
+  <meta name="description" content="Free, 100% browser-local developer and AI-SEO micro-tools: /llms.txt &amp; robots.txt generator, JSON/CSV/YAML converter, offline image compressor &amp; EXIF stripper, and OpenAPI/Swagger linter &amp; diff checker. Zero server uploads.">
   <link rel="canonical" href="https://staffsang.github.io/tiny-tools/">
   <meta property="og:title" content="Tiny Tools — Privacy-First Offline Micro-Tools">
   <meta property="og:description" content="100% browser-local developer &amp; AI-SEO utilities with zero server uploads.">
@@ -52,13 +52,20 @@
           <p data-i18n="t3Desc">Batch compress images, convert to WebP/AVIF, and strip EXIF/GPS metadata 100% locally in your browser.</p>
           <a class="btn btn-primary" href="./tools/image-compressor/" data-i18n="openTool">Open Tool</a>
         </article>
+
+        <article class="card">
+          <h2 data-i18n="t4Title">Offline OpenAPI / Swagger Linter &amp; Diff</h2>
+          <p data-i18n="t4Desc">Lint OpenAPI 3.x / Swagger 2.0 JSON or YAML specs, score quality, and detect breaking changes 100% locally.</p>
+          <a class="btn btn-primary" href="./tools/openapi-linter/" data-i18n="openTool">Open Tool</a>
+        </article>
       </div>
 
       <section class="card">
         <h3 data-i18n="auditTitle">Need an Automated Full-Site AI-SEO &amp; /llms.txt Audit?</h3>
         <p data-i18n="auditDesc">Run our cloud Apify Actor to audit sitemaps, broken links, JSON-LD, and 12 AI crawlers via API, n8n, or MCP.</p>
-        <div class="nav-actions" id="supportLinks">
+        <div class="nav-actions" id="supportLinks" style="flex-wrap: wrap;">
           <a id="apifyLink" class="btn" href="https://console.apify.com/actors/ik65xemea9K8YcqqG" target="_blank" rel="noopener" data-i18n="runApify">Open Apify Auditor</a>
+          <a id="openapiApifyLink" class="btn" href="https://console.apify.com/actors/P2eP3mxZKsw2EkLvP" target="_blank" rel="noopener" data-i18n="runOpenApiApify">OpenAPI Spec Auditor (Apify)</a>
           <a id="afdianLink" class="btn btn-primary" href="https://afdian.com/a/jiqijiqimao" target="_blank" rel="noopener" data-i18n="afdianBtn">Support on Afdian (爱发电)</a>
         </div>
       </section>
@@ -87,10 +94,13 @@
         t2Desc: 'Convert JSON ↔ CSV, JSON → YAML, and format or minify JSON locally with RFC-4180 quote handling.',
         t3Title: 'Offline Image Compressor & EXIF Stripper',
         t3Desc: 'Batch compress images, convert to WebP/AVIF, and strip EXIF/GPS metadata 100% locally in your browser.',
+        t4Title: 'Offline OpenAPI / Swagger Linter & Diff',
+        t4Desc: 'Lint OpenAPI 3.x / Swagger 2.0 JSON or YAML specs, score quality, and detect breaking changes 100% locally.',
         openTool: 'Open Tool',
         auditTitle: 'Need an Automated Full-Site AI-SEO & /llms.txt Audit?',
         auditDesc: 'Run our cloud Apify Actor to audit sitemaps, broken links, JSON-LD, and 12 AI crawlers via API, n8n, or MCP.',
         runApify: 'Open Apify Auditor',
+        runOpenApiApify: 'OpenAPI Spec Auditor (Apify)',
         afdianBtn: 'Support on Afdian (爱发电)',
       },
       zh: {
@@ -103,10 +113,13 @@
         t2Desc: '纯本地完成 JSON ↔ CSV、JSON → YAML 转换及 JSON 格式化/压缩，严格处理引号与换行。',
         t3Title: '隐私离线图片压缩、WebP/AVIF 转换与 EXIF 清除器',
         t3Desc: '批量压缩图片、转换 WebP/AVIF 格式并一键清除 EXIF/GPS 隐私信息，全程纯浏览器本地运行。',
+        t4Title: '离线 OpenAPI / Swagger 规范校验与破坏性变更对比器',
+        t4Desc: '纯本地校验 OpenAPI 3.x / Swagger 2.0（JSON/YAML）规范质量并识别破坏性变更，绝不上传私有文档。',
         openTool: '立即使用',
         auditTitle: '需要全站自动化 AI-SEO 与 /llms.txt 体检？',
         auditDesc: '可使用我们的 Apify 云端 Actor，通过 API、n8n 或 MCP 批量检测 Sitemap、死链、JSON-LD 与 AI 爬虫策略。',
         runApify: '打开 Apify 体检器',
+        runOpenApiApify: 'OpenAPI 规范审计器 (Apify)',
         afdianBtn: '爱发电赞赏支持',
       },
     };

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline OpenAPI 3.x / Swagger Linter &amp; Breaking-Change Diff — Tiny Tools</title>
+  <meta name="description" content="Lint OpenAPI 3.x and Swagger 2.0 JSON/YAML specs, score API quality, and detect breaking changes 100% locally in your browser with zero uploads.">
+  <link rel="canonical" href="https://staffsang.github.io/tiny-tools/tools/openapi-linter/">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Offline OpenAPI 3.x / Swagger Linter & Breaking-Change Diff",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="../../">← Tiny Tools</a>
+      <div class="nav-actions">
+        <span class="badge" data-i18n="privacy">100% Browser-Local · Zero Upload</span>
+        <button id="langToggle" class="btn" type="button">中文 / EN</button>
+      </div>
+    </header>
+
+    <h1 data-i18n="title">Offline OpenAPI / Swagger Linter &amp; Breaking-Change Diff</h1>
+    <p data-i18n="subtitle">Validate private OpenAPI 3.x / Swagger 2.0 JSON or YAML specs and detect breaking changes locally. Nothing ever leaves your browser.</p>
+
+    <div class="tabs">
+      <button class="btn tab active" data-tab="lint" type="button" data-i18n="tabLint">Lint &amp; Quality Score</button>
+      <button class="btn tab" data-tab="diff" type="button" data-i18n="tabDiff">Breaking-Change Diff</button>
+    </div>
+
+    <section id="lintPanel">
+      <div class="grid">
+        <section class="card">
+          <div class="nav-actions" style="justify-content: space-between;">
+            <label for="lintInput" style="margin: 0;" data-i18n="specInput">OpenAPI / Swagger (JSON or YAML)</label>
+            <div class="nav-actions">
+              <button id="loadJsonSample" class="btn" type="button">JSON Sample</button>
+              <button id="loadYamlSample" class="btn" type="button">YAML Sample</button>
+            </div>
+          </div>
+          <textarea id="lintInput" style="margin-top: 10px; min-height: 280px;"></textarea>
+          <div id="lintError" class="error"></div>
+        </section>
+
+        <section class="card">
+          <div class="nav-actions" style="justify-content: space-between; margin-bottom: 10px;">
+            <strong data-i18n="auditResult">Audit Report</strong>
+            <button id="copyLintBtn" class="btn btn-primary" type="button" data-i18n="copyJson">Copy JSON Report</button>
+          </div>
+          <div id="lintSummary" class="nav-actions" style="flex-wrap: wrap; margin-bottom: 12px;"></div>
+          <pre id="lintOutput"></pre>
+        </section>
+      </div>
+    </section>
+
+    <section id="diffPanel" style="display: none;">
+      <div class="grid">
+        <section class="card">
+          <label for="baseSpecInput" data-i18n="baseSpec">Base Spec (Previous Version)</label>
+          <textarea id="baseSpecInput" style="min-height: 220px;"></textarea>
+        </section>
+        <section class="card">
+          <label for="nextSpecInput" data-i18n="nextSpec">New Spec (Candidate Version)</label>
+          <textarea id="nextSpecInput" style="min-height: 220px;"></textarea>
+        </section>
+      </div>
+      <div id="diffError" class="error"></div>
+      <section class="card" style="margin-top: 16px;">
+        <div class="nav-actions" style="justify-content: space-between; margin-bottom: 10px;">
+          <strong data-i18n="diffResult">Breaking-Change Diff Report</strong>
+          <button id="copyDiffBtn" class="btn btn-primary" type="button" data-i18n="copyDiff">Copy Diff JSON</button>
+        </div>
+        <div id="diffSummary" class="nav-actions" style="flex-wrap: wrap; margin-bottom: 12px;"></div>
+        <pre id="diffOutput"></pre>
+      </section>
+    </section>
+
+    <section class="card" style="margin-top: 24px;">
+      <h3 data-i18n="ctaTitle">Need Automated CI/CD or Batch OpenAPI Auditing?</h3>
+      <p data-i18n="ctaDesc">Run our cloud Apify Actor (OpenAPI Spec Auditor) via REST API, GitHub Actions, n8n, or MCP to audit specs and block breaking changes automatically.</p>
+      <div class="nav-actions" style="flex-wrap: wrap;">
+        <a class="btn btn-primary" href="https://console.apify.com/actors/P2eP3mxZKsw2EkLvP" target="_blank" rel="noopener" data-i18n="ctaApify">Open OpenAPI Spec Auditor on Apify</a>
+        <a class="btn" href="https://afdian.com/a/jiqijiqimao" target="_blank" rel="noopener" data-i18n="ctaAfdian">Support on Afdian (爱发电)</a>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { parseOpenApiInput, lintOpenApiSpec, diffOpenApiSpecs } from '../../assets/openapi-utils.js';
+
+    const SAMPLE_JSON = JSON.stringify({
+      openapi: '3.0.3',
+      info: { title: 'Payments API', version: '1.2.0' },
+      paths: {
+        '/v1/charges': {
+          get: {
+            operationId: 'listCharges',
+            summary: 'List charges',
+            responses: { '200': { description: 'OK' } },
+          },
+          post: {
+            operationId: 'createCharge',
+            summary: 'Create charge',
+            description: 'Creates a new charge.',
+            security: [{ bearerAuth: [] }],
+            responses: {
+              '201': { description: 'Created' },
+              '400': { description: 'Bad Request' },
+            },
+          },
+        },
+      },
+    }, null, 2);
+
+    const SAMPLE_YAML = `openapi: 3.0.3
+info:
+  title: Inventory API
+  version: 2.0.0
+  description: Manage warehouse items
+security:
+  - apiKeyAuth: []
+paths:
+  /items:
+    get:
+      operationId: listItems
+      summary: List items
+      description: Returns paginated items.
+      responses:
+        '200':
+          description: Success
+        '500':
+          description: Server Error
+`;
+
+    const SAMPLE_BASE = JSON.stringify({
+      openapi: '3.0.3',
+      info: { title: 'Users API', version: '1.0.0' },
+      paths: {
+        '/users': {
+          get: {
+            operationId: 'listUsers',
+            parameters: [{ name: 'limit', in: 'query', required: false }],
+            responses: { '200': { description: 'OK' } },
+          },
+        },
+        '/users/{id}': {
+          delete: {
+            operationId: 'deleteUser',
+            responses: { '204': { description: 'Deleted' } },
+          },
+        },
+      },
+    }, null, 2);
+
+    const SAMPLE_NEXT = JSON.stringify({
+      openapi: '3.0.3',
+      info: { title: 'Users API', version: '2.0.0' },
+      paths: {
+        '/users': {
+          get: {
+            operationId: 'listUsers',
+            parameters: [{ name: 'limit', in: 'query', required: true }],
+            responses: { '200': { description: 'OK' } },
+          },
+          post: {
+            operationId: 'createUser',
+            responses: { '201': { description: 'Created' } },
+          },
+        },
+      },
+    }, null, 2);
+
+    const lintInput = document.getElementById('lintInput');
+    const lintError = document.getElementById('lintError');
+    const lintSummary = document.getElementById('lintSummary');
+    const lintOutput = document.getElementById('lintOutput');
+
+    const baseInput = document.getElementById('baseSpecInput');
+    const nextInput = document.getElementById('nextSpecInput');
+    const diffError = document.getElementById('diffError');
+    const diffSummary = document.getElementById('diffSummary');
+    const diffOutput = document.getElementById('diffOutput');
+
+    let lastLintReport = null;
+    let lastDiffReport = null;
+
+    const runLint = () => {
+      lintError.textContent = '';
+      try {
+        const spec = parseOpenApiInput(lintInput.value);
+        const report = lintOpenApiSpec(spec);
+        lastLintReport = report;
+        lintSummary.innerHTML = `
+          <span class="badge">Score: ${report.score}/100</span>
+          <span class="badge">OpenAPI ${report.specVersion}</span>
+          <span class="badge">Ops: ${report.operationCount}</span>
+          <span class="badge">Errors: ${report.errorCount}</span>
+          <span class="badge">Warnings: ${report.warningCount}</span>
+        `;
+        lintOutput.textContent = JSON.stringify(report, null, 2);
+      } catch (err) {
+        lastLintReport = null;
+        lintSummary.innerHTML = '';
+        lintOutput.textContent = '';
+        lintError.textContent = err.message;
+      }
+    };
+
+    const runDiff = () => {
+      diffError.textContent = '';
+      try {
+        const baseSpec = parseOpenApiInput(baseInput.value);
+        const nextSpec = parseOpenApiInput(nextInput.value);
+        const report = diffOpenApiSpecs(baseSpec, nextSpec);
+        lastDiffReport = report;
+        diffSummary.innerHTML = `
+          <span class="badge">Breaking: ${report.breakingCount}</span>
+          <span class="badge">Non-Breaking: ${report.nonBreakingCount}</span>
+        `;
+        diffOutput.textContent = JSON.stringify(report, null, 2);
+      } catch (err) {
+        lastDiffReport = null;
+        diffSummary.innerHTML = '';
+        diffOutput.textContent = '';
+        diffError.textContent = err.message;
+      }
+    };
+
+    lintInput.value = SAMPLE_JSON;
+    baseInput.value = SAMPLE_BASE;
+    nextInput.value = SAMPLE_NEXT;
+
+    lintInput.addEventListener('input', runLint);
+    baseInput.addEventListener('input', runDiff);
+    nextInput.addEventListener('input', runDiff);
+
+    document.getElementById('loadJsonSample').addEventListener('click', () => {
+      lintInput.value = SAMPLE_JSON;
+      runLint();
+    });
+    document.getElementById('loadYamlSample').addEventListener('click', () => {
+      lintInput.value = SAMPLE_YAML;
+      runLint();
+    });
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.getAttribute('data-tab');
+        document.getElementById('lintPanel').style.display = tab === 'lint' ? '' : 'none';
+        document.getElementById('diffPanel').style.display = tab === 'diff' ? '' : 'none';
+      });
+    });
+
+    document.getElementById('copyLintBtn').addEventListener('click', async () => {
+      if (lastLintReport) await navigator.clipboard.writeText(JSON.stringify(lastLintReport, null, 2));
+    });
+    document.getElementById('copyDiffBtn').addEventListener('click', async () => {
+      if (lastDiffReport) await navigator.clipboard.writeText(JSON.stringify(lastDiffReport, null, 2));
+    });
+
+    const dict = {
+      en: {
+        privacy: '100% Browser-Local · Zero Upload',
+        title: 'Offline OpenAPI / Swagger Linter & Breaking-Change Diff',
+        subtitle: 'Validate private OpenAPI 3.x / Swagger 2.0 JSON or YAML specs and detect breaking changes locally. Nothing ever leaves your browser.',
+        tabLint: 'Lint & Quality Score',
+        tabDiff: 'Breaking-Change Diff',
+        specInput: 'OpenAPI / Swagger (JSON or YAML)',
+        auditResult: 'Audit Report',
+        copyJson: 'Copy JSON Report',
+        baseSpec: 'Base Spec (Previous Version)',
+        nextSpec: 'New Spec (Candidate Version)',
+        diffResult: 'Breaking-Change Diff Report',
+        copyDiff: 'Copy Diff JSON',
+        ctaTitle: 'Need Automated CI/CD or Batch OpenAPI Auditing?',
+        ctaDesc: 'Run our cloud Apify Actor (OpenAPI Spec Auditor) via REST API, GitHub Actions, n8n, or MCP to audit specs and block breaking changes automatically.',
+        ctaApify: 'Open OpenAPI Spec Auditor on Apify',
+        ctaAfdian: 'Support on Afdian (爱发电)',
+      },
+      zh: {
+        privacy: '100% 纯浏览器本地运行 · 零数据上传',
+        title: '离线 OpenAPI / Swagger 规范校验与破坏性变更对比器',
+        subtitle: '纯本地检测 OpenAPI 3.x / Swagger 2.0（JSON/YAML）规范质量并识别破坏性变更，私有接口文档绝不上传服务器。',
+        tabLint: '规范体检与评分',
+        tabDiff: '破坏性变更对比 (Diff)',
+        specInput: 'OpenAPI / Swagger 规范（支持 JSON 或 YAML）',
+        auditResult: '体检报告',
+        copyJson: '复制 JSON 报告',
+        baseSpec: '旧版规范（Base Spec）',
+        nextSpec: '新版规范（New Spec）',
+        diffResult: '破坏性变更对比报告',
+        copyDiff: '复制 Diff JSON',
+        ctaTitle: '需要 CI/CD 自动化或批量 OpenAPI 规范审计？',
+        ctaDesc: '可使用我们的 Apify 云端 Actor（OpenAPI Spec Auditor），通过 REST API、GitHub Actions、n8n 或 MCP 自动拦截破坏性 API 变更。',
+        ctaApify: '打开 Apify OpenAPI 规范审计器',
+        ctaAfdian: '爱发电赞赏支持',
+      },
+    };
+
+    let lang = localStorage.getItem('tiny_tools_lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+    const applyLang = () => {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[lang][k]) el.textContent = dict[lang][k];
+      });
+    };
+    document.getElementById('langToggle').addEventListener('click', () => {
+      lang = lang === 'en' ? 'zh' : 'en';
+      localStorage.setItem('tiny_tools_lang', lang);
+      applyLang();
+    });
+    applyLang();
+    runLint();
+    runDiff();
+  </script>
+</body>
+</html>

@@ -6,3 +6,4 @@
 - [AI /llms.txt & robots.txt Generator](https://staffsang.github.io/tiny-tools/tools/llms-txt-generator/): Generate spec-compliant /llms.txt and AI crawler robots.txt policies offline.
 - [JSON / CSV / YAML Offline Converter](https://staffsang.github.io/tiny-tools/tools/json-csv-converter/): Convert, format, and minify JSON, CSV, and YAML locally in your browser.
 - [Offline Image Compressor & EXIF Stripper](https://staffsang.github.io/tiny-tools/tools/image-compressor/): Batch compress images, convert to WebP/AVIF, and strip EXIF/GPS metadata offline.
+- [Offline OpenAPI / Swagger Linter & Diff Checker](https://staffsang.github.io/tiny-tools/tools/openapi-linter/): Lint OpenAPI 3.x / Swagger 2.0 JSON/YAML specs and detect breaking changes locally in your browser.
